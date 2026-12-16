@@ -279,6 +279,21 @@ func (p ModelPlacement) Validate() error {
 	return nil
 }
 
+// Canonical generator layers (SPEC S5, Lead W4 ruling 2026-12-16):
+// Sculta-generated layers that must carry a real DWG source_layer (L05).
+// C-ROAD-BRIDGE (pier positions) and C-ROAD-BRIDGE2 (bridge/rivercourse
+// lines) have different semantic domains and must never be merged.
+const (
+	LayerGeneratorPavement = "C-ROAD-PAVE"
+	LayerGeneratorBridge   = "C-ROAD-BRIDGE"
+	LayerGeneratorBridge2  = "C-ROAD-BRIDGE2"
+)
+
+// CanonicalGeneratorLayers lists every legalised generator layer (W4).
+var CanonicalGeneratorLayers = []string{
+	LayerGeneratorPavement, LayerGeneratorBridge, LayerGeneratorBridge2,
+}
+
 // --- v1.1.0 additive blocks (SPEC S7.1-S7.3) ---
 
 // Condition is the site-condition epoch: existing (現況) or improved (改善後).

@@ -120,12 +120,22 @@ z =  H − H0                    （TWVD2001 正高差，公尺）
 | `C-ROAD-RETWALL` | structure | 擋土牆 | `擋土牆`、`1-擋土措施` |
 | `C-ROAD-FEAT` | feature | 道路附屬 | `護欄`、`94438紐澤西護欄` |
 | `C-ROAD-RWAY` | feature | 路權線 | `路權線` |
+| `C-ROAD-PAVE` | alignment | 生成器鋪面（Sculta 由路面源層生成，見下方生成器規則） | `97914AC路面`、`97915PC路面` |
+| `C-ROAD-BRIDGE` | structure | 生成器橋墩/橋台（由橋墩源層生成） | `橋墩位置` |
+| `C-ROAD-BRIDGE2` | structure | 生成器橋梁河道線（由 LPD 源層生成） | `LPD-_橋梁河道` |
 | `C-ROAD-CORR` / `C-ROAD-LINK` / `C-ROAD-SHAP` / `C-ROAD-MARK` | alignment/feature | Civil 3D 走廊/連結/斷面形/標線 | 同名直接沿用 |
 | `TIT-FRAME` / `TIT-TEXT` | title | 圖框/標題欄 | `TIT` |
 | `ANNO-DIM` / `ANNO-TEXT` | annotation | 標註/文字 | `DIM`、`TXT/TEXT/CTEXT` |
 | `DEFPOINTS` | annotation | 不出圖輔助（專用，禁止承載正式幾何） | `Defpoints` |
 
-禁止：依賴 `AECC_*` 圖層命名（實測 0 命中）；把數字層（`0`/`1`/`7`/`8`）或 `圖層 1` 當語意層。無法歸類者用 `source_layer` 原名 + role=`other`，不得自創近似典範名冒充。
+**生成器圖層規則（2026-12-16 Lead 裁定 W4，合法化 `C-ROAD-PAVE`/`C-ROAD-BRIDGE`/`C-ROAD-BRIDGE2`）**：此三層是 Sculta 模型生成器的專用典範層（非 DWG 原生層名），使用條件：
+
+1. 每層必備 `source_layer`，且必須存在於來源 DWG 圖層表（驗證器 L05 守衛）；`entity_count` 應為生成當時的來源實體計數。
+2. `role`/`material` 必須對齊 `LAYER-SEMANTICS.md` 的期望：`C-ROAD-PAVE` ← AC 路面為 `asphalt`、PC 路面為 `concrete`，role=`alignment`；`C-ROAD-BRIDGE`/`C-ROAD-BRIDGE2` role=`structure`，material 無另證據時為 `unknown`（橋墩 RC/鋼不猜）。
+3. `C-ROAD-BRIDGE`（橋墩位置：墩台點位）與 `C-ROAD-BRIDGE2`（LPD-_橋梁河道：橋址/河道線形）語義域不同，**禁止合併**。
+4. 新增任何生成器圖層須先修本表並同步雙語言常數與測試鎖定（`CANONICAL_GENERATOR_LAYERS`），禁止系統自創近似名稱——此即 W4 的長期守則。
+
+禁止：依賴 `AECC_*` 圖層命名（實測 0 命中）；把數字層（`0`/`1`/`7`/`8`）或 `圖層 1` 當語義層。無法歸類者用 `source_layer` 原名 + role=`other`，不得自創近似典範名冒充。
 
 26106（`1151116_plan_profile.dwg`，197 層）真實層名 → 本表典範層/語義的逐項對照（含 Big5 hex、實體數、缺席項：隧道/懸臂版/植筋圖層實測不存在）、以及與 GeoEarth facilities 關鍵字表、Sculta classifier 的對齊缺口，見 **`LAYER-SEMANTICS.md`**（本表之證據附錄，PATCH 級文件）。
 

@@ -82,3 +82,7 @@
 ## 5. 版本
 
 本表為 AI-EngContract v1.1.0 的附隨對照（PATCH 級文件增補，不改欄位語意）。26106 母檔或分類器變更時，須同步更新 Big5 hex、實體數與缺口欄，並保留本版歷史數字（197 層、橋墩 9 / LPD 21 / 管涵 213）以便稽核。
+
+## 6. W4 裁定（2026-12-16，Lead）
+
+C 的生成器圖層 `C-ROAD-PAVE`（←`97914AC路面` asphalt/alignment）、`C-ROAD-BRIDGE`（←`橋墩位置` structure）、`C-ROAD-BRIDGE2`（←`LPD-_橋梁河道` structure）已在 SPEC §5 合法化，並立生成器守則：必備真實 `source_layer`（L05）、role/material 對齊本表期望、BRIDGE 與 BRIDGE2 禁止合併、新增生成器層須先修 SPEC 並鎖定雙語言常數。W5（out/out-taipei 補標 condition/stage）由 C 下次重產處理，驗證器維持選填。

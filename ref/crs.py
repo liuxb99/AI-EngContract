@@ -276,6 +276,10 @@ LAYER_ROLES = (
     "drainage", "structure", "annotation", "title", "control", "other",
 )
 
+# Canonical generator layers (SPEC S5, Lead W4 ruling 2026-12-16):
+# Sculta-generated layers that must carry a real DWG source_layer (L05).
+CANONICAL_GENERATOR_LAYERS = ("C-ROAD-PAVE", "C-ROAD-BRIDGE", "C-ROAD-BRIDGE2")
+
 # Condition / construction stage (SPEC S7.3, additive in v1.1.0).
 CONDITIONS = ("existing", "improved")  # 現況 / 改善後
 CONSTRUCTION_STAGES = ("stage1", "stage2")  # 一階段 / 二階段

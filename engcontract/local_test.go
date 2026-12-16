@@ -134,6 +134,22 @@ func TestContractBlocksAndPlacement(t *testing.T) {
 	}
 }
 
+func TestW4CanonicalGeneratorLayers(t *testing.T) {
+	want := []string{"C-ROAD-PAVE", "C-ROAD-BRIDGE", "C-ROAD-BRIDGE2"}
+	if len(CanonicalGeneratorLayers) != len(want) {
+		t.Fatalf("CanonicalGeneratorLayers = %v; want %v (SPEC S5 W4 lock)", CanonicalGeneratorLayers, want)
+	}
+	for i, w := range want {
+		if CanonicalGeneratorLayers[i] != w {
+			t.Fatalf("CanonicalGeneratorLayers[%d] = %q; want %q (SPEC S5 W4 lock)", i, CanonicalGeneratorLayers[i], w)
+		}
+	}
+	// BRIDGE and BRIDGE2 are distinct semantic domains; merging is forbidden.
+	if LayerGeneratorBridge == LayerGeneratorBridge2 {
+		t.Fatal("BRIDGE and BRIDGE2 must remain distinct layers (SPEC S5 W4)")
+	}
+}
+
 func TestV11ExpansionBlocks(t *testing.T) {
 	if !ConditionExisting.Valid() || !ConditionImproved.Valid() || Condition("future").Valid() {
 		t.Fatal("condition enum drift (SPEC S7.3)")

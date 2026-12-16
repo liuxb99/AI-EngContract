@@ -183,6 +183,16 @@ class TestSchemaAndExample(unittest.TestCase):
         self.assertEqual(tuple(schema["properties"]["condition"]["enum"]), crs.CONDITIONS)
         self.assertEqual(tuple(schema["properties"]["construction_stage"]["enum"]), crs.CONSTRUCTION_STAGES)
 
+    def test_w4_generator_layers_locked(self):
+        # Lead W4 ruling: the three generator layers are canonical in SPEC S5,
+        # locked in ref/crs.py; new generator layers require a SPEC change first.
+        self.assertEqual(crs.CANONICAL_GENERATOR_LAYERS, ("C-ROAD-PAVE", "C-ROAD-BRIDGE", "C-ROAD-BRIDGE2"))
+        spec = (ROOT / "SPEC.md").read_text(encoding="utf-8")
+        for name in crs.CANONICAL_GENERATOR_LAYERS:
+            self.assertIn(f"`{name}`", spec)
+        self.assertIn("Lead 裁定 W4", spec)
+        self.assertIn("禁止合併", spec)
+
     def test_v11_blocks_present_in_example(self):
         example = json.loads((ROOT / "examples" / "manifest.example.json").read_text(encoding="utf-8"))
         self.assertEqual(example["contract_version"], "1.1.0")
