@@ -1,0 +1,670 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/liuxb99/AI-EngContract/schema/engcontract-v1.json",
+  "title": "AI-EngContract manifest v1 (CivilCAD/GeoEarth/Sculta shared exchange contract)",
+  "description": "Machine-readable definition of SPEC.md v1. Lengths are metres unless a drawing scale is declared (SPEC S4). Canonical projected CRS is EPSG:3826; heights are TWVD2001 orthometric (SPEC S3).",
+  "type": "object",
+  "required": [
+    "schema",
+    "contract_version",
+    "units",
+    "crs",
+    "vertical"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "engcontract/v1"
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "description": "Semver locked to MAJOR 1 (SPEC S9); v2 documents must use schema engcontract/v2."
+    },
+    "generated_by": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "length"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "length": {
+          "const": "m",
+          "description": "Contract unit is always metres (SPEC S4)."
+        },
+        "drawing_units": {
+          "enum": [
+            "m",
+            "mm",
+            "cm"
+          ]
+        },
+        "unit_scale_to_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Metres per one source-drawing unit (mm=0.001, cm=0.01, m=1). Required when drawing_units is present and != m."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "drawing_units": {
+                "enum": [
+                  "mm",
+                  "cm"
+                ]
+              }
+            },
+            "required": [
+              "drawing_units"
+            ]
+          },
+          "then": {
+            "required": [
+              "unit_scale_to_m"
+            ]
+          }
+        }
+      ]
+    },
+    "crs": {
+      "type": "object",
+      "required": [
+        "epsg"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "epsg": {
+          "enum": [
+            3826,
+            4326
+          ],
+          "description": "3826 = TWD97 TM2 zone 121 (lon0=121E, k0=0.9999, FE=250000). 4326 objects use x=lon, y=lat in this contract."
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "vertical": {
+      "type": "object",
+      "required": [
+        "datum",
+        "height_type"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "datum": {
+          "enum": [
+            "TWVD2001",
+            "ellipsoidal",
+            "orthometric",
+            "unknown"
+          ]
+        },
+        "height_type": {
+          "enum": [
+            "orthometric",
+            "ellipsoidal"
+          ]
+        },
+        "geoid_offset_m": {
+          "type": "number",
+          "description": "Geoid undulation N (h = H + N). 0 when no conversion is needed."
+        },
+        "geoid_source": {
+          "type": "string",
+          "description": "Required when geoid_offset_m != 0 (fail-closed, SPEC S3)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "geoid_offset_m": {
+                "type": "number",
+                "not": {
+                  "const": 0
+                }
+              }
+            },
+            "required": [
+              "geoid_offset_m"
+            ]
+          },
+          "then": {
+            "required": [
+              "geoid_source"
+            ],
+            "properties": {
+              "geoid_source": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "frame": {
+      "$ref": "#/$defs/localFrame"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/modelPlacement"
+      }
+    },
+    "terrain": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "datum": {
+          "const": "TWVD2001"
+        },
+        "min_m": {
+          "type": "number"
+        },
+        "max_m": {
+          "type": "number"
+        },
+        "interval_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grid_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fabricated": {
+          "const": false,
+          "description": "Terrain heights must never be fabricated (SPEC S3); NoData is not 0 m."
+        }
+      }
+    },
+    "control_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "e_m": {
+            "type": "number"
+          },
+          "n_m": {
+            "type": "number"
+          },
+          "h_m_twvd2001": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/status"
+          }
+        }
+      }
+    },
+    "bbox_twd97": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[minE, minN, maxE, maxN] in EPSG:3826 metres."
+    },
+    "condition": {
+      "enum": [
+        "existing",
+        "improved"
+      ],
+      "description": "Site condition epoch (SPEC S7.3): existing = present condition (現況), improved = after improvement works (改善後). Optional; omit when not applicable."
+    },
+    "construction_stage": {
+      "enum": [
+        "stage1",
+        "stage2"
+      ],
+      "description": "Construction stage (SPEC S7.3): stage1 = first stage (一階段), stage2 = second stage (二階段). Optional."
+    },
+    "structures": {
+      "$ref": "#/$defs/structures"
+    },
+    "camera": {
+      "$ref": "#/$defs/cameraParams"
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": [
+        "VERIFIED",
+        "DETECTED_NOT_VERIFIED",
+        "OPERATOR_OVERRIDE",
+        "LOCAL"
+      ],
+      "description": "Provenance honesty vocabulary (SPEC S8.3)."
+    },
+    "material": {
+      "enum": [
+        "concrete",
+        "asphalt",
+        "steel",
+        "rock",
+        "soil",
+        "gravel",
+        "timber",
+        "masonry",
+        "water",
+        "void",
+        "unknown",
+        "other"
+      ]
+    },
+    "layerRole": {
+      "enum": [
+        "alignment",
+        "profile",
+        "section",
+        "terrain",
+        "feature",
+        "drainage",
+        "structure",
+        "annotation",
+        "title",
+        "control",
+        "other"
+      ]
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "name",
+        "role"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9_-]*$",
+          "description": "Canonical layer name (SPEC S5), uppercase ASCII."
+        },
+        "source_layer": {
+          "type": "string",
+          "description": "Original drawing layer name, preserved losslessly."
+        },
+        "role": {
+          "$ref": "#/$defs/layerRole"
+        },
+        "material": {
+          "$ref": "#/$defs/material"
+        },
+        "material_detail": {
+          "type": "string"
+        },
+        "entity_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "localFrame": {
+      "type": "object",
+      "required": [
+        "name",
+        "origin_epsg",
+        "origin_e_m",
+        "origin_n_m",
+        "origin_h_m",
+        "azimuth_deg"
+      ],
+      "additionalProperties": true,
+      "description": "Engineering local frame (SPEC S2): origin control point in EPSG:3826 + azimuth of local +X axis, degrees clockwise from grid north.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "origin_epsg": {
+          "const": 3826
+        },
+        "origin_e_m": {
+          "type": "number"
+        },
+        "origin_n_m": {
+          "type": "number"
+        },
+        "origin_h_m": {
+          "type": "number",
+          "description": "Origin TWVD2001 orthometric height H0 (m)."
+        },
+        "origin_lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "origin_lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "azimuth_deg": {
+          "type": "number",
+          "description": "Azimuth of local +X axis, degrees clockwise from grid north; any real value, normalize to [0,360)."
+        }
+      }
+    },
+    "modelPlacement": {
+      "type": "object",
+      "required": [
+        "name",
+        "origin",
+        "origin_crs"
+      ],
+      "additionalProperties": true,
+      "description": "Model placement (SPEC S7). Exactly one of rotation_euler_deg / rotation_quaternion (oneOf).",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9_-]*$"
+        },
+        "material": {
+          "$ref": "#/$defs/material"
+        },
+        "origin_crs": {
+          "enum": [
+            3826,
+            4326
+          ]
+        },
+        "origin": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "x": {
+              "type": "number",
+              "description": "3826: easting E (m); 4326: longitude (deg)."
+            },
+            "y": {
+              "type": "number",
+              "description": "3826: northing N (m); 4326: latitude (deg)."
+            },
+            "z": {
+              "type": "number",
+              "description": "TWVD2001 orthometric height H (m) in both cases."
+            }
+          }
+        },
+        "rotation_euler_deg": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "[rx, ry, rz] degrees; R = Rz(rz)Ry(ry)Rx(rx), column-vector convention (SPEC S7)."
+        },
+        "rotation_quaternion": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[w, x, y, z], unit quaternion (norm ~1 within 1e-6)."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1.0
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "rotation_euler_deg"
+          ],
+          "not": {
+            "required": [
+              "rotation_quaternion"
+            ]
+          }
+        },
+        {
+          "required": [
+            "rotation_quaternion"
+          ],
+          "not": {
+            "required": [
+              "rotation_euler_deg"
+            ]
+          }
+        },
+        {
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "rotation_euler_deg"
+                ]
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "rotation_quaternion"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "structures": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structural declarations (SPEC S7.1): cantilever slab, existing retaining wall, dowel rebar. Additive in v1.1.0.",
+      "properties": {
+        "slab_cantilever": {
+          "type": "object",
+          "required": [
+            "cantilever_width_m",
+            "thickness_m",
+            "material"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "cantilever_width_m": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Cantilever projection width (m)."
+            },
+            "thickness_m": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Slab thickness (m)."
+            },
+            "length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "material": {
+              "$ref": "#/$defs/material"
+            },
+            "material_detail": {
+              "type": "string"
+            }
+          }
+        },
+        "wall_existing": {
+          "type": "object",
+          "required": [
+            "height_m",
+            "material"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "height_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "thickness_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "length_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "material": {
+              "$ref": "#/$defs/material"
+            },
+            "material_detail": {
+              "type": "string"
+            }
+          }
+        },
+        "rebar_dowel": {
+          "type": "object",
+          "required": [
+            "diameter_mm",
+            "material"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "diameter_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Nominal bar diameter in mm — the single documented mm exception (SPEC S4): field name carries the unit, matching rebar designations such as D16."
+            },
+            "spacing_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "embedment_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "material": {
+              "$ref": "#/$defs/material"
+            },
+            "material_detail": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "cameraParams": {
+      "type": "object",
+      "required": [
+        "origin_crs",
+        "position",
+        "target"
+      ],
+      "additionalProperties": true,
+      "description": "Shared camera parameters so GeoEarth (B) and render (E) can reproduce the same viewpoint (SPEC S7.2).",
+      "properties": {
+        "origin_crs": {
+          "enum": [
+            3826,
+            4326
+          ],
+          "description": "CRS of position/target (same convention as model origin)."
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "[x, y, z]; 3826 -> (E, N, H-TWVD2001) m, 4326 -> (lon, lat, H) with z in metres."
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov_vertical_deg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 180
+        },
+        "aspect": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[width, height] aspect ratio, e.g. [16, 9]."
+        },
+        "up": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "default": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    }
+  }
+}

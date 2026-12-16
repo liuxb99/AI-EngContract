@@ -1,0 +1,94 @@
+{
+  "schema": "engcontract/v1",
+  "contract_version": "1.1.0",
+  "condition": "existing",
+  "construction_stage": "stage1",
+  "structures": {
+    "slab_cantilever": { "cantilever_width_m": 1.5, "thickness_m": 0.25, "material": "concrete" },
+    "wall_existing": { "height_m": 3.2, "thickness_m": 0.5, "material": "concrete", "material_detail": "existing RC retaining wall (illustrative dims)" },
+    "rebar_dowel": { "diameter_mm": 16, "spacing_m": 0.2, "embedment_m": 0.3, "material": "steel" }
+  },
+  "camera": {
+    "origin_crs": 3826,
+    "position": [292405.704, 2619874.9815, 152.83],
+    "target": [292505.704, 2619974.9815, 150.0],
+    "fov_vertical_deg": 55,
+    "aspect": [16, 9],
+    "up": [0, 0, 1]
+  },
+  "generated_by": "AI-EngContract example (SPEC S8.4, Taitung/T9 corridor illustrative)",
+  "generated_at": "2026-12-16T00:00:00+08:00",
+  "units": {
+    "length": "m",
+    "drawing_units": "mm",
+    "unit_scale_to_m": 0.001
+  },
+  "crs": {
+    "epsg": 3826,
+    "name": "TWD97 / TM2 zone 121",
+    "status": "DETECTED_NOT_VERIFIED"
+  },
+  "vertical": {
+    "datum": "TWVD2001",
+    "height_type": "orthometric",
+    "geoid_offset_m": 0,
+    "geoid_source": "MOI 20 m DTM sheet header (TWVD2001); no ellipsoidal conversion in this package"
+  },
+  "frame": {
+    "name": "T9K233 site local (illustrative control point)",
+    "origin_epsg": 3826,
+    "origin_e_m": 292405.704,
+    "origin_n_m": 2619874.9815,
+    "origin_h_m": 152.83,
+    "azimuth_deg": 37.5
+  },
+  "layers": [
+    { "name": "C-ROAD-ALGN", "source_layer": "中心線", "role": "alignment", "entity_count": 120 },
+    { "name": "C-ROAD-ALGN-LBL", "source_layer": "中心線標註", "role": "alignment", "entity_count": 340 },
+    { "name": "C-ROAD-ALGN-CTRL", "source_layer": "IP-POINT", "role": "control", "entity_count": 12 },
+    { "name": "C-ROAD-PROF", "source_layer": "設計", "role": "profile", "entity_count": 40 },
+    { "name": "C-TOPO-EXIST", "source_layer": "地面線", "role": "profile", "entity_count": 40 },
+    { "name": "C-TOPO-PNTS", "source_layer": "3DPOINT", "role": "terrain", "entity_count": 43657 },
+    { "name": "C-ROAD-RETWALL", "source_layer": "擋土牆", "role": "structure", "material": "concrete", "material_detail": "RC retaining wall (illustrative)" },
+    { "name": "C-STRM-PIPE", "source_layer": "排水水路-集水井", "role": "drainage", "material": "concrete" },
+    { "name": "TIT-FRAME", "source_layer": "TIT", "role": "title", "entity_count": 210 }
+  ],
+  "models": [
+    {
+      "name": "retaining-wall-001 (illustrative)",
+      "layer": "C-ROAD-RETWALL",
+      "material": "concrete",
+      "origin_crs": 3826,
+      "origin": { "x": 292405.704, "y": 2619874.9815, "z": 152.83 },
+      "rotation_euler_deg": [0, 0, 37.5],
+      "scale": 1.0
+    },
+    {
+      "name": "culvert-headwall-001 (illustrative, quaternion form)",
+      "layer": "C-STRM-STRC",
+      "material": "concrete",
+      "origin_crs": 3826,
+      "origin": { "x": 292505.704, "y": 2619974.9815, "z": 150.0 },
+      "rotation_quaternion": [1, 0, 0, 0],
+      "scale": 1.0
+    }
+  ],
+  "terrain": {
+    "source": "MOI 20 m DTM (illustrative provenance shape only)",
+    "datum": "TWVD2001",
+    "interval_m": 5.0,
+    "grid_m": 20,
+    "fabricated": false
+  },
+  "control_points": [
+    {
+      "id": "IP01-ILLUSTRATIVE",
+      "e_m": 292405.704,
+      "n_m": 2619874.9815,
+      "h_m_twvd2001": 152.83,
+      "source": "Illustrative values mirroring CivilCAD P11 sample annotations (N 2619874.9815 E 292405.7040, Z 152.83); NOT a survey result",
+      "status": "DETECTED_NOT_VERIFIED"
+    }
+  ],
+  "bbox_twd97": [292000, 2619000, 293000, 2621000]
+}
