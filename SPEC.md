@@ -226,6 +226,7 @@ Sculta 模型 / CivilCAD 3D 實體放進工程場景的宣告（`models[]` 元�
 
 - 交付前：python `ref/crs.py` 與 Go `engcontract/` 兩實作的金標（G1/G2）、往返 <1 mm、局部系向量、單位/高度 fail-closed 測試全綠（證據數字見專案交付紀錄）。
 - 消費端實作檢查表：schema 驗證 → 領域守衛 → 單位/高度來源 → status 誠實標示，任一不過即拒絕並回報原因。
+- 機讀驗證工具：`tools/verify_contract.py`（manifest/GLB/假層守衛/Big5/26106 缺席守衛）+ 人工清單 `tools/CHECKLIST.md`；交付驗收以其 FAIL 清零為放行條件之一。
 
 ## 附錄 A：CivilCAD 鏡像建議（僅建議，不改 CivilCAD 碼）
 

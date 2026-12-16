@@ -10,6 +10,7 @@ CivilCAD / GeoEarth / Sculta 三套共用資料交換契約（權威規格：[SP
 | `ref/crs.py` | Python 參考實作（純 stdlib）：TM 正反向（級數+牛頓精化）、局部 ENU、單位、高度 fail-closed |
 | `engcontract/*.go` | Go 鏡像（純 stdlib）：同等函式與型別；GeoEarth 副本位於 `AI-GeoEarth/internal/engcontract` |
 | `tests/test_crs.py` | Python 測試：PROJ/pyproj 金標 G1/G2、往返 <1 mm、局部系向量、schema |
+| `tools/verify_contract.py` + `tools/CHECKLIST.md` | 契約驗證工具與清單（D 路驗證者）：manifest/GLB 合規、Big5/假層/26106 缺席守衛 |
 
 快速驗證：
 
